@@ -1,3 +1,4 @@
+import { groqModel, GROQ_VISION_MODEL } from "@/lib/groq-model";
 import Groq from "groq-sdk";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
                 { type: "image_url", image_url: { url: imageBase64 } },
               ],
             }],
-            model: "meta-llama/llama-4-scout-17b-16e-instruct",
+            ...groqModel(GROQ_VISION_MODEL),
             temperature: 0.2,
             max_tokens: 800,
             response_format: { type: "json_object" },
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
               role: "user",
               content: `Extract products from this text:\n"""\n${rawText.slice(0, 3000)}\n"""\n\n${PARSE_INSTRUCTIONS}`,
             }],
-            model: "llama-3.3-70b-versatile",
+            ...groqModel(),
             temperature: 0.2,
             max_tokens: 800,
           });

@@ -1,3 +1,4 @@
+import { groqModel } from "@/lib/groq-model";
 import { createClient } from "@supabase/supabase-js";
 import Groq from "groq-sdk";
 
@@ -175,7 +176,7 @@ Respond ONLY in this JSON format:
 }`;
 
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      ...groqModel(),
       messages: [{ role: "user", content: prompt }],
       temperature: 0.3,
       max_tokens: 1500,

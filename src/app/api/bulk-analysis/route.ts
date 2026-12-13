@@ -1,3 +1,4 @@
+import { groqModel } from "@/lib/groq-model";
 import Groq from "groq-sdk";
 import { createClient } from "@supabase/supabase-js";
 
@@ -182,7 +183,7 @@ RULES:
             { role: "system", content: systemMsg },
             { role: "user", content: userMsg },
           ],
-          model: "llama-3.3-70b-versatile",
+          ...groqModel(),
           temperature: 0.1,
           max_tokens: 1500,
           response_format: { type: "json_object" },

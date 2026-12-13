@@ -1,3 +1,4 @@
+import { groqModel } from "@/lib/groq-model";
 import Groq from "groq-sdk";
 import { createClient } from "@supabase/supabase-js";
 
@@ -109,7 +110,7 @@ Generate the JSON narrative now:`;
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt },
           ],
-          model: "llama-3.3-70b-versatile",
+          ...groqModel(),
           temperature: 0.4,
           max_tokens: 600,
           response_format: { type: "json_object" },

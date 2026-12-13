@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { groqModel } from "@/lib/groq-model";
 import Groq from "groq-sdk";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -186,7 +187,7 @@ Include 6-8 top brands and 10-15 products.${langInstruction}`;
         const groq = new Groq({ apiKey: GROQ_KEYS[i] });
         completion = await groq.chat.completions.create({
           messages: [{ role: "user", content: prompt }],
-          model: "llama-3.3-70b-versatile",
+          ...groqModel(),
           temperature: 0.3,
           max_tokens: 2400,
           response_format: { type: "json_object" },

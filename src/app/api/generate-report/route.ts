@@ -1,3 +1,4 @@
+import { groqModel } from "@/lib/groq-model";
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import Groq from "groq-sdk";
@@ -158,7 +159,7 @@ ${dashboardContext}`;
         const groq = new Groq({ apiKey: GROQ_KEYS[i] });
         completion = await groq.chat.completions.create({
           messages: [{ role: "user", content: prompt }],
-          model: "llama-3.3-70b-versatile",
+          ...groqModel(),
           temperature: 0.2,
           max_tokens: 1600,
           response_format: { type: "json_object" },

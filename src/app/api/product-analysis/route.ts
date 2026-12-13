@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { groqModel } from "@/lib/groq-model";
 import Groq from "groq-sdk";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -225,7 +226,7 @@ Reply with JSON only:
         const groq = new Groq({ apiKey: GROQ_KEYS[i] });
         completion = await groq.chat.completions.create({
           messages: [{ role: "user", content: prompt }],
-          model: "llama-3.3-70b-versatile",
+          ...groqModel(),
           temperature: 0.2,
           max_tokens: 1800,
           response_format: { type: "json_object" },

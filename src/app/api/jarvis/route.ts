@@ -1,3 +1,4 @@
+import { groqModel } from "@/lib/groq-model";
 import Groq from "groq-sdk";
 import { createClient } from "@supabase/supabase-js";
 import { jobQueue } from "@/lib/background/queue";
@@ -578,9 +579,9 @@ For features: say "Running analysis, Sir." + action tag. Don't generate analysis
         const client = getGroqClient(i);
         completion = await client.chat.completions.create({
           messages,
-          model: "llama-3.3-70b-versatile",
+          ...groqModel(),
           temperature: 0.3,
-          max_tokens: 300,
+          max_tokens: 800,
         });
         break;
       } catch (e: any) {

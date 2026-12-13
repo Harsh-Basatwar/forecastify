@@ -1,3 +1,4 @@
+import { groqModel, GROQ_TEXT_MODEL_LABEL } from "@/lib/groq-model";
 import Groq from "groq-sdk";
 import { createClient } from "@supabase/supabase-js";
 
@@ -706,13 +707,13 @@ async function callGroqAnalysis(prompt: string) {
       const groq = new Groq({ apiKey: GROQ_KEYS[i] });
       const completion = await groq.chat.completions.create({
         messages: [{ role: "user", content: prompt }],
-        model: "llama-3.3-70b-versatile",
+        ...groqModel(),
         temperature: 0.35,
         max_tokens: 4000,
         response_format: { type: "json_object" },
       });
       const content = completion.choices[0]?.message?.content || "";
-      return { analysis: parseJsonObject(content), model: "Groq Llama 3.3 70B" };
+      return { analysis: parseJsonObject(content), model: GROQ_TEXT_MODEL_LABEL };
     } catch (e: any) {
       console.log(`Groq key ${i + 1} failed:`, e.message);
     }
