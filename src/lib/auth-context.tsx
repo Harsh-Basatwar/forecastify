@@ -63,43 +63,71 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRoleState] = useState<UserRole>('owner');
   const [loading, setLoading] = useState(true);
 
+  const roleKey = (userId: string) => `forecastify_user_role:${userId}`;
+
   const setRole = (newRole: UserRole) => {
     setRoleState(newRole);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("forecastify_user_role", newRole);
+    if (typeof window !== "undefined" && user) {
+      localStorage.setItem(roleKey(user.id), newRole);
     }
   };
 
   useEffect(() => {
     let active = true;
+    // Old builds stored one role for the whole browser, which leaked between accounts.
+    if (typeof window !== "undefined") localStorage.removeItem("forecastify_user_role");
 
-    // Load saved role preference if present
-    if (typeof window !== "undefined") {
-      const savedRole = localStorage.getItem("forecastify_user_role") as UserRole;
-      if (savedRole) setRoleState(savedRole);
-    }
+    /**
+     * Loads role + makes sure a profile row exists. Runs OUTSIDE the
+     * onAuthStateChange callback: awaiting Supabase calls inside that callback
+     * can dead-lock the client and leave the app stuck on "Preparing your store".
+     */
+    const loadProfile = async (u: User) => {
+      try {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", u.id)
+          .maybeSingle();
+        if (!active) return;
 
-    const applySession = async (next: Session | null) => {
+        if (!profile) {
+          // Users created before the sign-up trigger existed, or if it failed.
+          const m = u.user_metadata || {};
+          await supabase.from("profiles").upsert(
+            {
+              id: u.id,
+              full_name: m.full_name ?? null,
+              phone: m.phone ?? null,
+              store_name: m.store_name ?? null,
+              store_category: m.store_category ?? "Grocery & Supermarket",
+              city: m.city ?? null,
+              state: m.state ?? null,
+              pincode: m.pincode ?? null,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "id" }
+          );
+        }
+
+        const saved = typeof window !== "undefined" ? (localStorage.getItem(roleKey(u.id)) as UserRole | null) : null;
+        const resolved = (saved || profile?.role || u.user_metadata?.role || "owner") as UserRole;
+        if (active) setRoleState(resolved);
+      } catch (err) {
+        console.warn("Could not load profile:", err);
+      }
+    };
+
+    const applySession = (next: Session | null) => {
       if (!active) return;
       setSession(next);
       setUser(next?.user ?? null);
-
-      if (next?.user) {
-        // Try fetching user role from profile
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", next.user.id)
-          .maybeSingle();
-
-        if (profile?.role && active) {
-          setRoleState(profile.role as UserRole);
-        } else if (next.user.user_metadata?.role && active) {
-          setRoleState(next.user.user_metadata.role as UserRole);
-        }
-      }
-
+      if (!next?.user) setRoleState("owner");
       setLoading(false);
+      if (next?.user) {
+        const u = next.user;
+        setTimeout(() => { if (active) loadProfile(u); }, 0);
+      }
     };
 
     const handleStaleToken = async (err: unknown) => {
@@ -113,12 +141,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const resolveSession = async () => {
       try {
         const { data, error } = await supabase.auth.getSession();
-
         if (error) {
           await handleStaleToken(error);
           return;
         }
-
         applySession(data.session);
       } catch (err) {
         await handleStaleToken(err);
@@ -127,13 +153,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     resolveSession();
 
+    // Must stay synchronous - see loadProfile above.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === "SIGNED_OUT" || !nextSession) {
         applySession(null);
       } else {
-        applySession(session);
+        applySession(nextSession);
       }
     });
 
@@ -150,6 +177,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut({ scope: "local" }).catch(() => {});
     } finally {
       clearStaleLocalStorage();
+      // Store/org selection belongs to the account that just left.
+      try {
+        document.cookie.split(";").forEach((c) => {
+          const name = c.split("=")[0].trim();
+          if (name.startsWith("forecastify_active")) {
+            document.cookie = `${name}=; path=/; max-age=0`;
+          }
+        });
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith("forecastify_active"))
+          .forEach((k) => localStorage.removeItem(k));
+      } catch {
+        // ignore
+      }
+      setRoleState("owner");
     }
   };
 

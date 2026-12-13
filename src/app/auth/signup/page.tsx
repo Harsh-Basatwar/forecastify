@@ -13,11 +13,12 @@ import { AnimatedInput, AnimatedPasswordInput, AnimatedSelect } from "@/componen
 import AuthSubmitButton from "@/components/auth/AuthSubmitButton";
 import SuccessOverlay from "@/components/auth/SuccessOverlay";
 
+// Forecastify currently ships grocery data, forecasts and catalogues only, so
+// sign-up is limited to grocery store types. Add more types here once their
+// starter data exists.
 const storeCategories = [
-  "Grocery & Supermarket", "Electronics & Appliances", "Fashion & Apparel",
-  "Pharmacy & Health", "Home & Furniture", "Sports & Outdoors",
-  "Beauty & Personal Care", "Food & Beverage", "Department Store",
-  "Convenience Store", "Other",
+  "Grocery & Supermarket",
+  "Kirana / General Store",
 ];
 
 const storeSizes = [
@@ -70,10 +71,14 @@ export default function SignupPage() {
   const [fieldErrors, setFieldErrors] = useState<SignupFieldErrors>({});
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [loadStarterCatalog, setLoadStarterCatalog] = useState(true);
+  const [confirmEmailSentTo, setConfirmEmailSentTo] = useState("");
+  const [resentNotice, setResentNotice] = useState("");
+  const alertResent = () => setResentNotice("Sent again. It can take a minute to arrive; check spam too.");
 
   const [formData, setFormData] = useState({
     fullName: "", email: "", phone: "", password: "", confirmPassword: "",
-    storeName: "", storeCategory: "", storeSize: "", storeAddress: "",
+    storeName: "", storeCategory: "Grocery & Supermarket", storeSize: "", storeAddress: "",
     city: "", state: "", pincode: "", gstNumber: "", numberOfOutlets: "1",
   });
 
@@ -132,43 +137,43 @@ export default function SignupPage() {
       return;
     }
     setError(""); setFieldErrors({}); setLoading(true);
-
+    const email = formData.email.trim().toLowerCase();
+    const profileFields = {
+      full_name: formData.fullName.trim(),
+      phone: formData.phone.trim(),
+      store_name: formData.storeName.trim(),
+      store_category: formData.storeCategory || "Grocery & Supermarket",
+      store_size: formData.storeSize,
+      store_address: formData.storeAddress.trim() || null,
+      city: formData.city.trim() || null,
+      state: formData.state.trim() || null,
+      pincode: formData.pincode.trim() || null,
+      gst_number: formData.gstNumber || null,
+      number_of_outlets: parseInt(formData.numberOfOutlets) || 1,
+    };
     try {
       const { data, error } = await supabase.auth.signUp({
-        email: formData.email,
+        email,
         password: formData.password,
         options: {
-          data: {
-            full_name: formData.fullName, phone: formData.phone,
-            store_name: formData.storeName, store_category: formData.storeCategory,
-            store_size: formData.storeSize, store_address: formData.storeAddress,
-            city: formData.city, state: formData.state, pincode: formData.pincode,
-            gst_number: formData.gstNumber, number_of_outlets: formData.numberOfOutlets,
-          },
+          // Where the confirmation e-mail link should land (only used when
+          // "Confirm email" is switched on in Supabase).
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          // The database trigger copies these into public.profiles.
+          data: { ...profileFields, number_of_outlets: String(profileFields.number_of_outlets) },
         },
       });
-
       if (error) {
         console.error("Signup error:", error);
-        if (error.message.toLowerCase().includes("rate limit")) {
-          setError("Too many signup attempts. Please wait a few minutes and try again.");
-        } else if (
-          error.message.toLowerCase().includes("already registered") ||
-          error.message.toLowerCase().includes("already exists") ||
-          error.message.toLowerCase().includes("already in use") ||
-          error.message.toLowerCase().includes("database error finding user")
-        ) {
-          // Attempt login for pre-seeded or existing account
-          const { data: loginData, error: loginErr } = await supabase.auth.signInWithPassword({
-            email: formData.email,
-            password: formData.password,
-          });
-          if (!loginErr && loginData.session) {
-            setLoading(false);
-            setShowSuccess(true);
-            return;
-          }
-          setError("This account already exists. Please sign in with your email and password.");
+        const msg = error.message.toLowerCase();
+        if (msg.includes("rate limit")) {
+          setError("Too many sign-up attempts. Please wait a few minutes and try again.");
+        } else if (msg.includes("already registered") || msg.includes("already exists") || msg.includes("already in use")) {
+          setError("This email is already registered.");
+        } else if (msg.includes("password")) {
+          setError(error.message);
+          setStep(1);
+          setFieldErrors({ password: error.message });
         } else {
           setError(error.message);
         }
@@ -176,41 +181,48 @@ export default function SignupPage() {
         return;
       }
 
-      if (data.user) {
-        const { error: profileError } = await supabase
-          .from("profiles")
-          .upsert({
-            id: data.user.id,
-            full_name: formData.fullName,
-            phone: formData.phone,
-            store_name: formData.storeName,
-            store_category: formData.storeCategory,
-            store_size: formData.storeSize,
-            store_address: formData.storeAddress,
-            city: formData.city,
-            state: formData.state,
-            pincode: formData.pincode,
-            gst_number: formData.gstNumber || null,
-            number_of_outlets: parseInt(formData.numberOfOutlets) || 1,
-          });
-
-        if (profileError) {
-          console.error("Profile update error:", profileError);
-          setError(`Failed to create store profile: ${profileError.message || JSON.stringify(profileError)}`);
-          setLoading(false);
-          return;
-        }
-
+      // With "Confirm email" ON, Supabase hides whether an e-mail is taken:
+      // an existing address comes back as a user with no identities.
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        setError("This email is already registered.");
         setLoading(false);
-        setShowSuccess(true);
+        return;
       }
+
+      if (!data.session) {
+        // Account created, but Supabase wants the e-mail confirmed first.
+        setConfirmEmailSentTo(email);
+        setLoading(false);
+        return;
+      }
+
+      // Signed in straight away. Make sure the profile has every field
+      // (the database trigger normally does this already).
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .upsert({ id: data.session.user.id, ...profileFields, updated_at: new Date().toISOString() }, { onConflict: "id" });
+      if (profileError) console.warn("Profile upsert skipped:", profileError.message);
+
+      if (loadStarterCatalog) {
+        try {
+          await fetch("/api/seed-inventory", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: data.session.user.id }),
+          });
+        } catch (seedErr) {
+          console.warn("Starter catalogue could not be loaded:", seedErr);
+        }
+      }
+
+      setLoading(false);
+      setShowSuccess(true);
     } catch (err) {
       console.error("Unexpected error:", err);
       setError("Something went wrong. Please try again.");
       setLoading(false);
     }
   };
-
   const handleSuccessComplete = () => {
     router.push("/dashboard");
   };
@@ -244,6 +256,35 @@ export default function SignupPage() {
         <AuthCard>
           <MobileBrandHeader />
 
+          {confirmEmailSentTo ? (
+            <div className="space-y-4" role="status" aria-live="polite">
+              <h1 className="fx-display text-[22px] xl:text-[26px] font-semibold text-foreground">Check your email</h1>
+              <p className="text-sm text-muted-foreground">
+                We sent a confirmation link to <strong className="text-foreground">{confirmEmailSentTo}</strong>.
+                Open it on this device to activate your store, then sign in.
+              </p>
+              <button
+                type="button"
+                className="fx-btn w-full py-3 text-sm font-medium"
+                onClick={async () => {
+                  const { error: resendError } = await supabase.auth.resend({
+                    type: "signup",
+                    email: confirmEmailSentTo,
+                    options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+                  });
+                  setError(resendError ? resendError.message : "");
+                  if (!resendError) alertResent();
+                }}
+              >
+                Resend confirmation email
+              </button>
+              {resentNotice && <p className="text-xs text-muted-foreground text-center">{resentNotice}</p>}
+              <Link href={`/auth/login?email=${encodeURIComponent(confirmEmailSentTo)}`} className="fx-btn w-full py-3 text-sm font-medium inline-flex justify-center">
+                Go to sign in
+              </Link>
+            </div>
+          ) : (
+          <>
           {/* Decorative mirror of the "Step n of 2" text below */}
           <div aria-hidden="true" className="lg:hidden flex items-center justify-center gap-1.5 mb-5">
             <div
@@ -477,6 +518,22 @@ export default function SignupPage() {
                   />
                 </div>
 
+                <label htmlFor="su-starter" className="flex items-start gap-3 text-sm text-secondary-foreground cursor-pointer select-none">
+                  <input
+                    id="su-starter"
+                    type="checkbox"
+                    checked={loadStarterCatalog}
+                    onChange={(e) => setLoadStarterCatalog(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                  />
+                  <span>
+                    Start with a sample grocery catalogue
+                    <span className="block text-xs text-muted-foreground">
+                      About 500 common grocery products with stock levels, so every screen has data. You can delete them later.
+                    </span>
+                  </span>
+                </label>
+
                 <div className="flex gap-3 pt-1">
                   <button
                     type="button"
@@ -494,6 +551,9 @@ export default function SignupPage() {
               </motion.form>
             )}
           </AnimatePresence>
+
+          </>
+          )}
 
           <p className="text-center text-sm text-muted-foreground mt-6 xl:mt-8">
             Already have an account?{" "}

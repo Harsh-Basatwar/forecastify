@@ -258,17 +258,13 @@ export async function POST(req: Request) {
 
     const rows = buildInventoryRows(userId);
 
+    // Keep the store name/address the owner typed at sign-up; only make sure
+    // the category matches the grocery catalogue being loaded.
     await supabase
       .from("profiles")
-      .update({
-        store_name: "Grovy Grocery Store",
-        store_category: "Grocery & Supermarket",
-        store_size: "Medium (6-25 employees)",
-        store_address: "FC Road, Shivajinagar, Pune, Maharashtra 411005",
-        city: "Pune",
-        state: "Maharashtra",
-      })
-      .eq("id", userId);
+      .update({ store_category: "Grocery & Supermarket" })
+      .eq("id", userId)
+      .is("store_category", null);
 
     const { error: deleteError } = await supabase
       .from("inventory")

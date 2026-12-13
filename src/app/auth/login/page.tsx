@@ -72,17 +72,28 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
 
       if (error) {
         console.error("Login error:", error);
         if (error.message.toLowerCase().includes("email not confirmed")) {
-          setError("Your email is not confirmed yet. Please check your inbox or sign up again.");
-          setFieldErrors({ email: "This email is not confirmed yet. Check your inbox or sign up again." });
+          // Send a fresh confirmation link so the user is never stuck.
+          const { error: resendError } = await supabase.auth.resend({
+            type: "signup",
+            email: email.trim().toLowerCase(),
+            options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+          });
+          setError(resendError
+            ? "Your email is not confirmed yet. Please check your inbox for the confirmation link."
+            : "Your email is not confirmed yet. We just sent a new confirmation link - check your inbox (and spam).");
+        } else if (error.message.toLowerCase().includes("rate limit")) {
+          setError("Too many attempts. Please wait a minute and try again.");
         } else {
-          setError(error.message);
           if (error.message.toLowerCase().includes("invalid login credentials")) {
+            setError("Email or password is incorrect.");
             setFieldErrors({ password: "Email or password is incorrect." });
+          } else {
+            setError(error.message);
           }
         }
         setLoading(false);

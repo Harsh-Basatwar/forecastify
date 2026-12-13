@@ -80,10 +80,19 @@ export function OrgStoreProvider({ children }: { children: ReactNode }) {
         if (!active) return;
 
         if (!memberData || memberData.length === 0) {
-          // Fallback single-store mock organization for unmigrated or single user
+          // Single-store owner: the store *is* the user account (store_id = user id).
+          // Name it from the owner's profile instead of a generic placeholder.
+          const { data: prof } = await supabase
+            .from("profiles")
+            .select("store_name, city, state, store_address")
+            .eq("id", user!.id)
+            .maybeSingle();
+          if (!active) return;
+          const storeName =
+            prof?.store_name || user!.user_metadata?.store_name || "My Store";
           const defaultOrg: OrganizationInfo = {
             id: user!.id,
-            name: "My Retail Store",
+            name: storeName,
             slug: "my-store",
             currency: "INR",
             timeZone: "Asia/Kolkata",
@@ -96,10 +105,13 @@ export function OrgStoreProvider({ children }: { children: ReactNode }) {
             id: user!.id,
             organizationId: user!.id,
             code: "STORE-01",
-            name: "Main Outlet",
+            name: storeName,
             storeType: "retail",
             status: "ACTIVE",
             warehouseEnabled: false,
+            city: prof?.city ?? undefined,
+            state: prof?.state ?? undefined,
+            address: prof?.store_address ?? undefined,
           };
           setOrganizations([defaultOrg]);
           setStores([defaultStore]);
