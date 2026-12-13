@@ -23,7 +23,7 @@ export class ProcurementEventBus {
       }
     }
 
-    // 2. Cross-publish to InventoryEventBus for Jarvis AI & Analytics listeners
+    // 2. Cross-publish to InventoryEventBus for Chotu AI & Analytics listeners
     try {
       await InventoryEventBus.emit({
         event: event.event as any,

@@ -101,7 +101,7 @@ export class VoiceService {
     if (text.includes('task')) return { transcript, confidence: 0, intent: 'query_tasks', params: {} };
     if (text.includes('who') && text.includes('owe')) return { transcript, confidence: 0, intent: 'query_khata', params: {} };
 
-    // Default: send to Jarvis
+    // Default: send to Chotu
     return { transcript, confidence: 0, intent: 'jarvis_query', params: { question: transcript } };
   }
 }

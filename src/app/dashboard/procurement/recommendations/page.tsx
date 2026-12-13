@@ -86,7 +86,7 @@ export default function AIRecommendationsPage() {
           <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
           <h3 className="text-base font-bold text-foreground">All Stock Levels Optimal</h3>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            No items currently exceed safety stock reorder thresholds. Jarvis AI is monitoring sales velocity in real-time.
+            No items currently exceed safety stock reorder thresholds. Chotu AI is monitoring sales velocity in real-time.
           </p>
         </div>
       ) : (

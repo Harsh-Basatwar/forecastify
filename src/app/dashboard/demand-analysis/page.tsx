@@ -1099,7 +1099,7 @@ ${analysis?.riskAlerts?.length ? `<div class="section">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-3 mt-3 text-xs">
                   <div><p className="font-medium text-foreground">Similar Products</p><p className="text-muted-foreground mt-1">“Show products similar to {analysis.trendingProducts?.[0]?.name || "Parle-G"}”</p></div>
                   <div><p className="font-medium text-foreground">Report Search</p><p className="text-muted-foreground mt-1">Find reports mentioning demand spikes, milk, tea, biscuits, or overstock.</p></div>
-                  <div><p className="font-medium text-foreground">Jarvis Memory</p><p className="text-muted-foreground mt-1">Forecast history, questions, inventory changes, and generated reports are stored for retrieval.</p></div>
+                  <div><p className="font-medium text-foreground">Chotu Memory</p><p className="text-muted-foreground mt-1">Forecast history, questions, inventory changes, and generated reports are stored for retrieval.</p></div>
                 </div>
                 <p className="text-xs text-muted-foreground mt-3">This helps connect today’s analysis with previous reports and inventory changes, so the store does not repeat the same mistake next time.</p>
               </div>

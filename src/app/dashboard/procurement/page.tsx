@@ -204,7 +204,7 @@ export default function ProcurementDashboardPage() {
           </div>
           <div>
             <span className="px-2.5 py-0.5 rounded-md text-[10px] fx-eyebrow bg-accent/15 text-accent border border-accent/20">
-              Jarvis AI Intelligence
+              Chotu AI Intelligence
             </span>
             <h3 className="fx-display text-lg font-bold mt-1">
               Automated Purchase Recommendations Active

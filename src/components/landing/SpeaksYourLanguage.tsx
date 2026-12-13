@@ -101,7 +101,7 @@ export default function SpeaksYourLanguage() {
                       />
                     )}
                   </span>
-                  <span className="fx-eyebrow">Jarvis</span>
+                  <span className="fx-eyebrow">Chotu</span>
                 </div>
 
                 <AnimatePresence mode="wait" initial={false}>

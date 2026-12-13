@@ -10,7 +10,7 @@ const DESTINATIONS: { href: string; labelKey: string; group: string }[] = [
   { href: "/dashboard/forecasts", labelKey: "⚡ Forecast Demand", group: "QUICK ACTIONS" },
   { href: "/dashboard/procurement", labelKey: "🛒 Generate Purchase List", group: "QUICK ACTIONS" },
   { href: "/dashboard/what-if", labelKey: "🧪 Run What-If Simulation", group: "QUICK ACTIONS" },
-  { href: "/dashboard/jarvis", labelKey: "🤖 Ask Jarvis AI", group: "QUICK ACTIONS" },
+  { href: "/dashboard/jarvis", labelKey: "🤖 Ask Chotu AI", group: "QUICK ACTIONS" },
   { href: "/dashboard/promotions", labelKey: "🏷️ Create Promotion", group: "QUICK ACTIONS" },
   { href: "/dashboard", labelKey: "nav.overview", group: "COMMAND" },
   { href: "/dashboard/jarvis", labelKey: "nav.jarvis", group: "COMMAND" },

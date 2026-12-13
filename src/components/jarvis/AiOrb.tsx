@@ -46,10 +46,10 @@ export function AiOrb({ state, onClick, className = "", actionLabel }: AiOrbProp
   const config = getOrbConfig();
 
   const defaultLabel =
-    state === "sleeping" ? "Wake Jarvis and start listening"
-      : state === "paused" ? "Resume Jarvis"
-      : state === "speaking" ? "Stop Jarvis speaking"
-      : "Stop Jarvis";
+    state === "sleeping" ? "Wake Chotu and start listening"
+      : state === "paused" ? "Resume Chotu"
+      : state === "speaking" ? "Stop Chotu speaking"
+      : "Stop Chotu";
 
   // Geometry transition — short, and skipped entirely for reduced motion.
   const geomTransition = reduceMotion

@@ -22,9 +22,9 @@ import { LANGUAGES } from "@/lib/translations";
 type LangCode = string;
 
 const LANG_STATUS: Record<string, { listening: string; thinking: string; speaking: string }> = {
-  "en": { listening: "Listening...", thinking: "Jarvis is thinking...", speaking: "Speaking..." },
-  "hi": { listening: "सुन रहे हैं...", thinking: "जार्विस सोच रहा है...", speaking: "बोल रहा है..." },
-  "mr": { listening: "ऐकत आहे...", thinking: "जार्विस विचार करत आहे...", speaking: "बोलत आहे..." },
+  "en": { listening: "Listening...", thinking: "Chotu is thinking...", speaking: "Speaking..." },
+  "hi": { listening: "सुन रहे हैं...", thinking: "छोटू सोच रहा है...", speaking: "बोल रहा है..." },
+  "mr": { listening: "ऐकत आहे...", thinking: "छोटू विचार करत आहे...", speaking: "बोलत आहे..." },
   "ta": { listening: "கேட்கிறது...", thinking: "ஜார்விஸ் யோசிக்கிறார்...", speaking: "பேசுகிறது..." },
   "te": { listening: "వింటోంది...", thinking: "జార్విస్ ఆలోచిస్తోంది...", speaking: "మాట్లాడుతోంది..." },
 };
@@ -56,7 +56,7 @@ const POPUP_DISMISS_MS = 8000;
 /**
  * Reveals `text` one character at a time by writing straight into a DOM node.
  * Kept in its own component with no rendered state so the 50Hz tick cannot
- * re-render the (very large) Jarvis page around it.
+ * re-render the (very large) Chotu page around it.
  */
 function Typewriter({ text, caret }: { text: string; caret: boolean }) {
   const nodeRef = useRef<HTMLSpanElement>(null);
@@ -469,13 +469,13 @@ export default function JarvisPage() {
     if (stateRef.current === "speaking") setState("idle");
   }, []);
 
-  // ---- PAUSE JARVIS ----
+  // ---- PAUSE CHOTU ----
   const pauseJarvis = useCallback(() => {
     stopSpeaking();
     isListeningRef.current = false;
     try { recognitionRef.current?.stop(); } catch {}
     setState("paused");
-    setJarvisText("Jarvis paused. Click resume when ready, Sir.");
+    setJarvisText("Chotu paused. Click resume when ready, Sir.");
     if (pauseTimerRef.current) clearTimeout(pauseTimerRef.current);
     pauseTimerRef.current = setTimeout(() => resumeJarvis(), 60000);
   }, [stopSpeaking]);
@@ -535,7 +535,7 @@ export default function JarvisPage() {
         <div><strong>Generated</strong><br/>${new Date(card.generatedAt).toLocaleString("en-IN")}</div>
       </div>
       <div class="report">${card.reportHtml}</div>
-      <div class="footer">Forecastify Jarvis report. Activities scanned: ${card.activityCount}</div>
+      <div class="footer">Forecastify Chotu report. Activities scanned: ${card.activityCount}</div>
     </body></html>`;
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
@@ -544,7 +544,7 @@ export default function JarvisPage() {
     setTimeout(() => printWindow.print(), 400);
   }, [locationName, metrics.storeName, reportCard]);
 
-  // ---- TRIGGER JARVIS REPORT CARD ----
+  // ---- TRIGGER CHOTU REPORT CARD ----
   const triggerJarvisReport = useCallback(async () => {
     if (!user) return;
     const recentActivities = getLocalActivities(user.id, 1);
@@ -569,7 +569,7 @@ export default function JarvisPage() {
       
       if (data.reportHtml) {
         const card = {
-          title: data.title || "Jarvis Last-Hour Report",
+          title: data.title || "Chotu Last-Hour Report",
           reportHtml: data.reportHtml,
           generatedAt: data.generatedAt || new Date().toISOString(),
           activityCount: data.activityCount ?? recentActivities.length,
@@ -577,11 +577,11 @@ export default function JarvisPage() {
         setReportCard(card);
         setJarvisText("Your report card is ready. You can download it from the card near the orb.");
         speak("Your report card is ready, Sir.");
-        rememberActivity("REPORT_GENERATED", "Generated Jarvis Last-Hour Report", `Report used ${card.activityCount} recent activities.`, {
+        rememberActivity("REPORT_GENERATED", "Generated Chotu Last-Hour Report", `Report used ${card.activityCount} recent activities.`, {
           activityCount: card.activityCount,
           storeName: metrics.storeName,
         });
-        await logActivity(supabase, user.id, "REPORT_DOWNLOADED", "Generated Jarvis Last-Hour Report", `Report used ${card.activityCount} recent activities.`);
+        await logActivity(supabase, user.id, "REPORT_DOWNLOADED", "Generated Chotu Last-Hour Report", `Report used ${card.activityCount} recent activities.`);
         setState("idle");
       } else {
         throw new Error(data.error || "Failed");
@@ -943,7 +943,7 @@ export default function JarvisPage() {
     }
   }, [user, fetchInventory, fetchStoreProfile, fetchWeatherFull, rememberActivity, showPopup]);
 
-  // ---- JARVIS CORE ----
+  // ---- CHOTU CORE ----
   const sendToJarvis = useCallback(async (text: string) => {
     if (!text.trim() || !user || stateRef.current === "paused") return;
 
@@ -1111,11 +1111,13 @@ export default function JarvisPage() {
       // Wake word check — check every result (interim + final)
       if (stateRef.current === "sleeping") {
         const check = (newFinal + interim).toLowerCase();
-        if (!wakeWordCooldown && (check.includes("jarvis") || check.includes("jarv") || check.includes("wake up"))) {
+        // Speech-to-text spells "Chotu" many ways (and in Devanagari for Hindi/Marathi).
+        const WAKE_WORDS = ["chotu", "chhotu", "chottu", "chhottu", "chotoo", "chhotoo", "choto", "छोटू", "छोटु", "wake up"];
+        if (!wakeWordCooldown && WAKE_WORDS.some((w) => check.includes(w))) {
           wakeWordCooldown = true;
           finalTranscript = "";
           setTranscript("");
-          sendToJarvis("Hey Jarvis, wake up.");
+          sendToJarvis("Hey Chotu, wake up.");
           setTimeout(() => { wakeWordCooldown = false; }, 3000);
           return;
         }
@@ -1274,7 +1276,7 @@ export default function JarvisPage() {
   // Only start clap detection once mic is already allowed (reuse the existing
   // stream). This effect builds the audio graph and publishes a single
   // detection pass; the rAF loop that drives it lives in the effect below and
-  // only runs while Jarvis is asleep, which is the only state that reacts to a
+  // only runs while Chotu is asleep, which is the only state that reacts to a
   // clap. Previously the loop rescheduled itself unconditionally and bailed out
   // on the next frame — burning a frame callback for the whole session.
   useEffect(() => {
@@ -1396,7 +1398,7 @@ export default function JarvisPage() {
     function handleClapWake() {
       if (stateRef.current === "sleeping") {
         unlockAudio();
-        sendToJarvis("Hey Jarvis, wake up.");
+        sendToJarvis("Hey Chotu, wake up.");
       }
     }
     window.addEventListener("jarvis-clap-wake", handleClapWake);
@@ -1424,7 +1426,7 @@ export default function JarvisPage() {
     }
     if (state === "sleeping" || state === "paused") {
       if (state === "paused") resumeJarvis();
-      sendToJarvis("Hey Jarvis, wake up.");
+      sendToJarvis("Hey Chotu, wake up.");
     }
   }, [state, sendToJarvis, unlockAudio, resumeJarvis, micAllowed, requestMicPermission, startRecognition]);
 
@@ -1470,7 +1472,7 @@ export default function JarvisPage() {
               className="fx-btn"
               aria-haspopup="listbox"
               aria-expanded={langOpen}
-              aria-label={`Jarvis language: ${LANGUAGES.find(l => l.code === lang)?.name || "English"}`}
+              aria-label={`Chotu language: ${LANGUAGES.find(l => l.code === lang)?.name || "English"}`}
             >
               <Globe className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
               <span>{LANGUAGES.find(l => l.code === lang)?.nativeName || "English"}</span>
@@ -1480,7 +1482,7 @@ export default function JarvisPage() {
               <div
                 ref={langListRef}
                 role="listbox"
-                aria-label="Jarvis language"
+                aria-label="Chotu language"
                 className="absolute right-0 top-full mt-1.5 w-44 max-h-64 overflow-y-auto bg-elevated border border-border rounded-[var(--radius-md)] z-50 fx-fade-in"
                 style={{ boxShadow: "var(--shadow-md)" }}
                 onKeyDown={(e) => {
@@ -1524,7 +1526,7 @@ export default function JarvisPage() {
               <Mic className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" /> Enable microphone
             </button>
           )}
-          {/* Initialize Jarvis Button Top Right */}
+          {/* Initialize Chotu Button Top Right */}
           {(state === "sleeping" || state === "paused") && (
             <button type="button" onClick={wakeUp} className="fx-btn fx-btn-accent">
               <Zap className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" /> Initialize
@@ -1543,14 +1545,14 @@ export default function JarvisPage() {
           state={state}
           onClick={state === "sleeping" || state === "paused" ? wakeUp : stopSpeaking}
           actionLabel={
-            state === "sleeping" ? "Wake Jarvis and start listening"
-              : state === "paused" ? "Resume Jarvis"
-              : "Stop Jarvis speaking"
+            state === "sleeping" ? "Wake Chotu and start listening"
+              : state === "paused" ? "Resume Chotu"
+              : "Stop Chotu speaking"
           }
         />
 
         <div className="text-center">
-          <h1 className={`fx-display text-[26px] leading-tight transition-colors duration-200 ${["sleeping","paused"].includes(state) ? "text-muted-foreground" : "text-foreground"}`}>J.A.R.V.I.S.</h1>
+          <h1 className={`fx-display text-[26px] leading-tight transition-colors duration-200 ${["sleeping","paused"].includes(state) ? "text-muted-foreground" : "text-foreground"}`}>Chotu</h1>
           <p className="fx-eyebrow mt-2 flex items-center justify-center gap-2 flex-wrap">
             Your personal store assistant
             <span className="fx-badge fx-badge-accent">
@@ -1577,13 +1579,13 @@ export default function JarvisPage() {
           )}
         </div>
 
-        {/* Jarvis response · reads like a briefing */}
+        {/* Chotu response · reads like a briefing */}
         <div role="status" aria-live="polite" aria-atomic="true" className="w-full flex flex-col items-center empty:hidden">
           {["speaking", "idle", "thinking", "paused"].includes(state) && jarvisText && (
             <div className="max-w-xl w-full fx-fade-in px-4">
               <div className="flex items-center gap-2 mb-2.5">
                 <span className="fx-signal fx-signal-accent" aria-hidden="true" />
-                <span className="fx-eyebrow">Jarvis</span>
+                <span className="fx-eyebrow">Chotu</span>
               </div>
               <p className="text-[15px] text-foreground leading-relaxed border-l border-border pl-4">
                 <Typewriter text={jarvisText} caret={state === "speaking"} />
@@ -1600,7 +1602,7 @@ export default function JarvisPage() {
               <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: "var(--muted-foreground)", animationDelay: "150ms" }} />
               <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: "var(--muted-foreground)", animationDelay: "300ms" }} />
             </div>
-            <span className="text-sm text-muted-foreground font-medium">{LANG_STATUS[lang]?.thinking || "Jarvis is thinking..."}</span>
+            <span className="text-sm text-muted-foreground font-medium">{LANG_STATUS[lang]?.thinking || "Chotu is thinking..."}</span>
           </div>
         )}
 
@@ -1608,19 +1610,19 @@ export default function JarvisPage() {
         {(state === "sleeping" || state === "paused") && !jarvisText && (
           <div className="text-center fx-fade-in max-w-2xl">
             <p className="text-sm text-muted-foreground mb-5">
-              {state === "paused" ? "Jarvis is paused. Click resume or the orb to continue." :
+              {state === "paused" ? "Chotu is paused. Click resume or the orb to continue." :
                 micAllowed === false ? (
                   <span className="flex flex-col items-center gap-2 text-danger" role="alert">
                     <span className="font-medium">Microphone access denied.</span>
                     <span className="text-xs text-muted-foreground">Click the lock/site-settings icon in Chrome&apos;s address bar → Allow Microphone → Reload the page</span>
                   </span>
                 ) : (
-                  <span className="flex items-center justify-center gap-2 flex-wrap"><Mic className="w-4 h-4 text-muted-foreground" strokeWidth={1.8} aria-hidden="true" /> Say <strong className="text-foreground">&quot;Hey Jarvis&quot;</strong>, double clap, or click below <span className="text-xs"> ({LANGUAGES.find(l => l.code === lang)?.nativeName || "EN"})</span></span>
+                  <span className="flex items-center justify-center gap-2 flex-wrap"><Mic className="w-4 h-4 text-muted-foreground" strokeWidth={1.8} aria-hidden="true" /> Say <strong className="text-foreground">&quot;Hey Chotu&quot;</strong>, double clap, or click below <span className="text-xs"> ({LANGUAGES.find(l => l.code === lang)?.nativeName || "EN"})</span></span>
                 )
               }
             </p>
             <button type="button" onClick={wakeUp} className="fx-btn fx-btn-accent mx-auto mb-8">
-              <Zap className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" /> {state === "paused" ? "Resume Jarvis" : "Initialize Jarvis"}
+              <Zap className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" /> {state === "paused" ? "Resume Chotu" : "Initialize Chotu"}
             </button>
           </div>
         )}
@@ -1684,7 +1686,7 @@ export default function JarvisPage() {
         )}
       </div>
 
-      {/* Jarvis report card */}
+      {/* Chotu report card */}
       {reportCard && (
         <div className="fixed top-24 right-6 z-40 w-[360px] max-w-[calc(100vw-2rem)] bg-elevated border border-border rounded-[var(--radius-lg)] overflow-hidden fx-fade-in" style={{ boxShadow: "var(--shadow-lg)" }}>
           <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-border">
@@ -1703,7 +1705,7 @@ export default function JarvisPage() {
             dangerouslySetInnerHTML={{ __html: reportCard.reportHtml }}
           />
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-border">
-            <span className="text-[10px] text-muted-foreground">Voice: “Jarvis give me today&apos;s report”</span>
+            <span className="text-[10px] text-muted-foreground">Voice: “Chotu give me today&apos;s report”</span>
             <button
               type="button"
               onClick={() => downloadReportCard(reportCard)}
@@ -1865,7 +1867,7 @@ export default function JarvisPage() {
               : state === "listening" ? (LANG_STATUS[lang]?.listening || "Listening...")
               : state === "speaking" ? (LANG_STATUS[lang]?.speaking || "Speaking...")
               : state === "paused" ? "Paused — 60s auto-resume"
-              : state === "sleeping" ? "Click, say \"Hey Jarvis\", or double clap"
+              : state === "sleeping" ? "Click, say \"Hey Chotu\", or double clap"
               : "Always listening · double clap wake"}
           </span>
         </div>
@@ -1874,7 +1876,7 @@ export default function JarvisPage() {
         {state !== "sleeping" && (
           <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             <span className="fx-signal fx-signal-accent" aria-hidden="true" />
-            Jarvis online · always listening · double clap wake
+            Chotu online · always listening · double clap wake
           </span>
         )}
       </div>

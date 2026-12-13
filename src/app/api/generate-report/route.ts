@@ -123,7 +123,7 @@ Slow/non-selling products: ${notSelling.slice(0, 6).map((p: any) => `${p.name}: 
 
     if (!GROQ_KEYS.length) {
       return NextResponse.json({
-        title: "Jarvis Last-Hour Report",
+        title: "Chotu Last-Hour Report",
         reportHtml: fallbackReportHtml({ activities: deduped, dashboard, metrics, location }),
         generatedAt: new Date().toISOString(),
         activityCount: deduped.length,
@@ -131,7 +131,7 @@ Slow/non-selling products: ${notSelling.slice(0, 6).map((p: any) => `${p.name}: 
       });
     }
 
-    const prompt = `You are Jarvis, a practical Indian grocery retail advisor. Create a concise report for the store owner based ONLY on the supplied data.
+    const prompt = `You are Chotu, a practical Indian grocery retail advisor. Create a concise report for the store owner based ONLY on the supplied data.
 
 Return JSON only:
 {
@@ -147,7 +147,7 @@ Rules:
 - Include: what changed in the last hour, sales trend narrative, near-future expectation, and clear recommendations.
 - Keep it compact enough for a small card and PDF.
 
-LAST-HOUR WEBSITE/JARVIS ACTIVITY:
+LAST-HOUR WEBSITE/CHOTU ACTIVITY:
 ${activityContext}
 
 DASHBOARD AND STORE CONTEXT:
@@ -176,11 +176,11 @@ ${dashboardContext}`;
     try {
       parsed = JSON.parse(raw);
     } catch {
-      parsed = { title: "Jarvis Last-Hour Report", reportHtml: raw };
+      parsed = { title: "Chotu Last-Hour Report", reportHtml: raw };
     }
 
     return NextResponse.json({
-      title: parsed.title || "Jarvis Last-Hour Report",
+      title: parsed.title || "Chotu Last-Hour Report",
       reportHtml: String(parsed.reportHtml || fallbackReportHtml({ activities: deduped, dashboard, metrics, location }))
         .replace(/^```html\n?/, "")
         .replace(/^```\n?/, "")

@@ -333,7 +333,7 @@ export default function SettingsPage() {
                   </div>
                   <span className="text-sm font-semibold text-foreground bg-card px-3 py-1.5 rounded-md border border-border">₹4,999 / month</span>
                 </div>
-                <p className="text-xs text-muted-foreground">Includes unlimited AI forecasts, automated reorder plans, multi-store POS sync, and 24/7 Jarvis Copilot access.</p>
+                <p className="text-xs text-muted-foreground">Includes unlimited AI forecasts, automated reorder plans, multi-store POS sync, and 24/7 Chotu Copilot access.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

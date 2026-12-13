@@ -274,7 +274,7 @@ export async function POST(req: Request) {
           .eq("id", customerId);
       }
 
-      // 10. Store structured event for Jarvis AI Assistant
+      // 10. Store structured event for Chotu AI Assistant
       const itemSummary = validatedCartItems.map((i) => `${i.quantity} ${i.unit} ${i.product_name}`).join(", ");
       await supabase.from("activity_logs").insert({
         user_id: storeId,

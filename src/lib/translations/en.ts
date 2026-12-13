@@ -9,7 +9,7 @@ const en: Record<string, string> = {
   "nav.overview": "Overview",
   "nav.billing": "POS & Billing",
   "nav.sales": "Sales & Invoices",
-  "nav.jarvis": "Jarvis",
+  "nav.jarvis": "Chotu",
   "nav.demandSpikes": "Demand Spikes",
   "nav.productAnalysis": "Product Analysis",
   "nav.categoryAnalysis": "Category Analysis",

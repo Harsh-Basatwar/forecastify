@@ -8,7 +8,7 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export class InventoryEventBus {
   /**
-   * Emits a structured domain event to the database log for Jarvis AI,
+   * Emits a structured domain event to the database log for Chotu AI,
    * forecasting algorithms, and real-time dashboard listeners.
    */
   public static async emit(eventData: DomainInventoryEvent): Promise<void> {

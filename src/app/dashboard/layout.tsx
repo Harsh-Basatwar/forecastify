@@ -67,7 +67,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
 const PAGE_NAMES: Record<string, string> = {
   "/dashboard": "Overview",
-  "/dashboard/jarvis": "Jarvis",
+  "/dashboard/jarvis": "Chotu",
   "/dashboard/demand-analysis": "Demand Spikes",
   "/dashboard/product-analysis": "Product Analysis",
   "/dashboard/category-analysis": "Category Analysis",

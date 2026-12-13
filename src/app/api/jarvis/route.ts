@@ -448,7 +448,7 @@ export async function POST(request: Request) {
     const inventory = await getInventory(userId);
 
     if (inventory.error) {
-      console.error("Jarvis getInventory database error:", inventory.error);
+      console.error("Chotu getInventory database error:", inventory.error);
     }
 
     const directIntent = inventoryIntent(message);
@@ -506,7 +506,7 @@ export async function POST(request: Request) {
       ? "TODAY'S ACTIVITY MEMORY:\n" + activities.map(a => `- ${a.activity_title}`).join("\n")
       : "TODAY'S ACTIVITY MEMORY: No activities yet today.";
 
-    const systemPrompt = `You are JARVIS, an AI retail decision assistant for store owners. You work for the store "${store?.store_name || "Store"}" at ${store?.city || ""}. ${weather ? `Weather: ${weather.temp}°C ${weather.description}` : ""}
+    const systemPrompt = `You are CHOTU, an AI retail decision assistant for store owners. You work for the store "${store?.store_name || "Store"}" at ${store?.city || ""}. ${weather ? `Weather: ${weather.temp}°C ${weather.description}` : ""}
 
 PERSONALITY: You are a helpful, experienced retail decision advisor — like a knowledgeable local neighbor and business strategist.
 RULES:
@@ -519,7 +519,7 @@ RULES:
 9. Mention product names clearly.
 10. Data goes in <action> tags only, NEVER in spoken text.
 
-Greeting: "Jarvis online, Sir. What would you like me to do?"
+Greeting: "Chotu online, Sir. What would you like me to do?"
 Add new product=name+qty+price needed. Duplicate→say "already exists". sold/reduce/bech diya/remove one quantity→REDUCE. add quantity/top up/increase existing stock→INCREASE. hatao/delete→DELETE.
 
 ${memoryContext}
@@ -617,7 +617,7 @@ For features: say "Running analysis, Sir." + action tag. Don't generate analysis
               };
               const result = await addProduct(item);
               if (result.error) {
-                console.error("Jarvis addProduct database error:", result.error);
+                console.error("Chotu addProduct database error:", result.error);
                 response = `I was unable to add the product due to a database error, Sir: ${result.error.message}`;
                 actions.push({ type: "error", result: { error: result.error.message } });
               } else if (result.duplicate) {
@@ -764,7 +764,7 @@ For features: say "Running analysis, Sir." + action tag. Don't generate analysis
     });
   } catch (err: any) {
     const errMsg = err?.message || err?.error?.message || String(err);
-    console.error("Jarvis error:", errMsg, err);
+    console.error("Chotu error:", errMsg, err);
 
     if (errMsg.includes("rate_limit") || errMsg.includes("429")) {
       return Response.json({

@@ -803,10 +803,10 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="py-5 border-t border-border">
-              <p className="fx-eyebrow mb-2">Jarvis Memory</p>
+              <p className="fx-eyebrow mb-2">Chotu Memory</p>
               <p className="text-sm text-foreground leading-relaxed">{modelUtilization.jarvisMemory?.output}</p>
               <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-                {(modelUtilization.jarvisMemory?.activities || []).slice(0, 2).map((activity: any) => activity.title).join(" · ") || "Ask Jarvis for reports or inventory changes to build memory."}
+                {(modelUtilization.jarvisMemory?.activities || []).slice(0, 2).map((activity: any) => activity.title).join(" · ") || "Ask Chotu for reports or inventory changes to build memory."}
               </p>
             </div>
             <div className="py-5 border-t border-border">

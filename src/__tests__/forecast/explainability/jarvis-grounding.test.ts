@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test, describe } from 'node:test';
 import { POST as jarvisHandler } from '../../../app/api/jarvis/route';
 
-describe('Jarvis AI Grounding Unit Tests', () => {
-  test('Jarvis API handler should acknowledge explainability query and return action', async () => {
+describe('Chotu AI Grounding Unit Tests', () => {
+  test('Chotu API handler should acknowledge explainability query and return action', async () => {
     const req = new Request('http://localhost/api/jarvis', {
       method: 'POST',
       body: JSON.stringify({

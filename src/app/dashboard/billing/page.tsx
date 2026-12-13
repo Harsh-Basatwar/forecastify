@@ -394,7 +394,7 @@ export default function BillingPage() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Record sales, generate instant GST invoices, update stock ledgers, and feed Jarvis AI predictions.
+            Record sales, generate instant GST invoices, update stock ledgers, and feed Chotu AI predictions.
           </p>
         </div>
 
